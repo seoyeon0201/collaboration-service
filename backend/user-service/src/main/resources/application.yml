@@ -1,0 +1,57 @@
+server:
+  port: 5001
+
+spring:
+  application:
+    name: user-service
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:collaboration_db}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:rootpassword}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  cloud:
+    config:
+      uri: http://${CONFIG_SERVER_HOST:localhost}:${CONFIG_SERVER_PORT:8888}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:127.0.0.1}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+  jpa:
+    show-sql: ${JPA_SHOW_SQL:true}
+    hibernate:
+      #ddl-auto: ${JPA_DDL_AUTO:update}
+      ddl-auto: update
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    database-platform: org.hibernate.dialect.MySQLDialect
+    properties:
+      hibernate:
+        format_sql: ${JPA_SHOW_SQL:true}
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://${EUREKA_HOST:localhost}:${EUREKA_PORT:8761}/eureka
+    # Eureka 서버 연결 재시도 설정
+    registry-fetch-interval-seconds: 10  # 레지스트리 갱신 간격 (기본값: 30초)
+    initial-instance-info-replication-interval-seconds: 3  # 초기 인스턴스 정보 복제 간격
+  instance:
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:user-service}
+    prefer-ip-address: true
+    # Heartbeat 및 Lease 설정
+    lease-renewal-interval-in-seconds: 10  # Heartbeat 전송 간격 (기본값: 30초)
+    lease-expiration-duration-in-seconds: 30  # Lease 만료 시간 (기본값: 90초)
+
+# JWT 설정
+token:
+  secret: ${TOKEN_SECRET:collaboration-service-secret-key-2024-very-long-secret-key-for-jwt-token-generation}
+  expiration_time: ${TOKEN_EXPIRATION_TIME:86400000}  # 24시간 (밀리초)
+
+logging:
+  level:
+    root: ${LOG_LEVEL_ROOT:INFO}
+    com.example.userservice: ${LOG_LEVEL_APP:DEBUG}
+

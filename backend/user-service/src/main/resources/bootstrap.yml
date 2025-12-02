@@ -1,0 +1,6 @@
+spring:
+  cloud:
+    config:
+      uri: http://${CONFIG_SERVER_HOST:localhost}:${CONFIG_SERVER_PORT:8888}
+      name: user-service
+      fail-fast: false  # Config Server 연결 실패해도 application.yml 사용
