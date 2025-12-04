@@ -1,0 +1,118 @@
+graph TB
+    subgraph "Client Layer"
+        User[👤 Users]
+    end
+
+    subgraph "Istio Service Mesh"
+        IstioControlPlane[Istio Control Plane<br/>트래픽 시각화 및 관리]
+    end
+
+    subgraph "Frontend Layer"
+        Frontend[Frontend<br/>Vue.js<br/>Port: 8080]
+    end
+
+    subgraph "API Gateway Layer"
+        APIGateway[API Gateway<br/>Spring Cloud Gateway<br/>Port: 8001]
+    end
+
+    subgraph "Spring Cloud Infrastructure"
+        Discovery[Discovery Service<br/>Eureka Server<br/>Port: 8761]
+        Config[Config Service<br/>Spring Cloud Config<br/>Port: 8888]
+    end
+
+    subgraph "Backend Services"
+        subgraph "Spring Boot Services"
+            UserService[user-service<br/>Port: 5001]
+            WorkServiceSB[work-service<br/>Port: 5002]
+            CalendarService[calendar-service<br/>Port: 5003]
+            DashboardService[dashboard-service<br/>Port: 5004]
+        end
+        subgraph "Node.js Services"
+            WorkServiceNode[work-service<br/>Port: 3000]
+            ChatService[chat-service<br/>Port: 3001]
+        end
+        BackendGroup[Backend Services Group]
+    end
+
+    subgraph "Message Broker"
+        RabbitMQ[RabbitMQ<br/>AMQP: 5672<br/>Management: 15672]
+    end
+
+    subgraph "Database Layer"
+        MySQL[(MySQL<br/>Port: 3306)]
+        MongoDB[(MongoDB<br/>Port: 27017)]
+    end
+
+    %% Client to Frontend
+    User -->|HTTP| Frontend
+
+    %% Frontend to API Gateway
+    Frontend -->|API Calls| APIGateway
+
+    %% API Gateway to Services
+    APIGateway -->|Route| UserService
+    APIGateway -->|Route| WorkServiceSB
+    APIGateway -->|Route| CalendarService
+    APIGateway -->|Route| DashboardService
+    APIGateway -->|Route| WorkServiceNode
+    APIGateway -->|Route| ChatService
+
+    %% Backend Services Grouping
+    UserService -.-> BackendGroup
+    WorkServiceSB -.-> BackendGroup
+    CalendarService -.-> BackendGroup
+    DashboardService -.-> BackendGroup
+    WorkServiceNode -.-> BackendGroup
+    ChatService -.-> BackendGroup
+
+    %% Service Discovery - Grouped Connection
+    BackendGroup -.->|Register| Discovery
+    APIGateway -.->|Discover| Discovery
+
+    %% Config Service - Grouped Connection
+    BackendGroup -.->|Config| Config
+    APIGateway -.->|Config| Config
+
+    %% Database Connections - Grouped
+    BackendGroup -->|JDBC/MySQL2| MySQL
+    ChatService -->|Mongoose| MongoDB
+
+    %% Message Broker - Grouped Connection
+    BackendGroup -.->|AMQP| RabbitMQ
+    Config -.->|Bus| RabbitMQ
+
+    %% Istio Monitoring - Grouped Connection
+    IstioControlPlane -.->|Monitor| BackendGroup
+    IstioControlPlane -.->|Monitor| APIGateway
+
+    %% 색상 스타일 - 라이트 모드에 맞는 연한 색상
+    %% Frontend
+    style Frontend fill:#e8f5e9,stroke:#4caf50,stroke-width:2px
+    
+    %% Spring Cloud Infrastructure (같은 색상)
+    style APIGateway fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
+    style Discovery fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
+    style Config fill:#e3f2fd,stroke:#2196f3,stroke-width:2px
+    
+    %% Spring Boot Services (같은 색상)
+    style UserService fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+    style WorkServiceSB fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+    style CalendarService fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+    style DashboardService fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+    
+    %% Node.js Services (같은 색상)
+    style WorkServiceNode fill:#f3e5f5,stroke:#9c27b0,stroke-width:2px
+    style ChatService fill:#f3e5f5,stroke:#9c27b0,stroke-width:2px
+    
+    %% Database (같은 색상)
+    style MySQL fill:#e1f5fe,stroke:#03a9f4,stroke-width:2px
+    style MongoDB fill:#e1f5fe,stroke:#03a9f4,stroke-width:2px
+    
+    %% Message Broker
+    style RabbitMQ fill:#fff9c4,stroke:#fbc02d,stroke-width:2px
+    
+    %% Istio
+    style IstioControlPlane fill:#fce4ec,stroke:#e91e63,stroke-width:2px
+    
+    %% Backend Group
+    style BackendGroup fill:#f5f5f5,stroke:#757575,stroke-width:2px
